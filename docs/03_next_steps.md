@@ -19,7 +19,7 @@ v1(교육 중 완성본)을 그대로 남기고, 아래 순서로 고칠 계획�
 |---|---|---|
 | HOME(PB3)·LIMIT(PB5) 센서 | **EXTI 하강 에지** → ISR에서 모터 즉시 정지 + 플래그 | 끝에 닿는 순간 바로 멈춰야 함 (메인 루프가 늦어도 안전) |
 | CdS(PB4) | 메인 루프 폴링 + `HAL_GetTick()` 2초 유지 | 천천히 변하는 신호, 흔들림 걸러야 함 |
-| 시간 초과 | `HAL_GetTick() - start ≥ 5000` | `volatile` 문제(F1) 없이 1 ms 정밀도 |
+| 시간 초과 | `HAL_GetTick() - start ≥ MOVE_TIMEOUT_MS` (10 s) | `volatile` 문제(F1) 없이 1 ms 정밀도 |
 | SETUP 버튼(PA8) | 폴링 + 디바운스 | 사람이 누르는 입력 |
 
 - EXTI 번호 충돌 없음: PB3 = EXTI3, PB4 = EXTI4, PB5 = EXTI5, PA8 = EXTI8 [RM0008 Figure 21, PDF p.210]. EXTI5·EXTI8은 `EXTI9_5_IRQHandler`를 같이 씀.

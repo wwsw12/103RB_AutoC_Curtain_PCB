@@ -36,6 +36,7 @@ unsigned int timeover=0;;
 /* USER CODE BEGIN PD */
 #define STATUS_HOME		1
 #define STATUS_LIMIT	0
+#define MOVE_TIMEOUT_MS	10000	// HOME·LIMIT 공통: 이 시간 안에 센서가 안 걸리면 시간 초과
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -104,7 +105,7 @@ void SearchHome(void) //pb3 home 빛반사 센서
 			break;
 		}
 
-		if(5000 <= timeover)
+		if(MOVE_TIMEOUT_MS <= timeover)
 		{
 			printf("시간이 초과되었습니다. 점검이 필요합니다.\n");
 			break;
@@ -129,7 +130,7 @@ void SearchLimit(void)
 			break;
 		}
 
-		if(10000 <= timeover)
+		if(MOVE_TIMEOUT_MS <= timeover)
 		{
 			printf("시간이 초과되었습니다. 점검이 필요합니다.\n");
 			break;

@@ -1,5 +1,6 @@
 # AutoC v1 Tera Term 로그 (2026-12-08, USART2 115200, ST-LINK VCP)
 # 시각 = 화면 녹화 시작 기준 [s], 녹화 영상 프레임에서 각 줄이 처음 보인 시각 (녹화 시각 오차 약 1 s)
+# 빌드: 시간 초과 HOME 5 s / LIMIT 10 s (이후 둘 다 10 s로 맞춤)
 # 시연: 책상 위 벤치 — HOME/LIMIT 센서는 손으로 가려 도착 신호, CdS는 가리면 어두움 / 떼면 밝음
  4.6  project p118.Auto_C start
  5.5  시스템 시작 먼저 home으로 이동하겠습니다.
