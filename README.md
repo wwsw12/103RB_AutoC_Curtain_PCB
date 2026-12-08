@@ -14,6 +14,7 @@
 ![Motor](https://img.shields.io/badge/Motor-L298N_+_DC-2ea043)
 
 <table>
+<tr><td colspan="2"><img src="docs/images/bench_setup.jpg" width="100%"><br><sub>벤치 시연 구성 — NUCLEO-F103RB + AutoC 실드, L298N 모터 드라이버, 감속 DC 모터, 적외선 반사 센서 ×2(HOME·LIMIT), CdS 센서</sub></td></tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/images/setup_shield_on_nucleo.jpg" width="100%"><br><sub>NUCLEO-F103RB 위에 AutoC 실드를 꽂은 모습</sub></td>
 <td width="50%" valign="top"><img src="docs/images/pcb_3d_top.jpg" width="100%"><br><sub>KiCad 3D 렌더 (위)</sub></td>

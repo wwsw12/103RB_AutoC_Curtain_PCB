@@ -56,6 +56,8 @@ SearchHome / SearchLimit 공통
 2026-12-08 재현 환경: 12 V는 EVB 보드의 DC 잭을 거쳐 공급(무부하 12.3 V), NUCLEO는 USB 전원 → [01 문서 5절](01_hardware.md).
 **커튼 기구 없이 책상 위에서 모터·센서만 연결한 벤치 시연**이라, HOME/LIMIT 센서는 손으로 가려 도착 신호를 줌.
 
+<img src="images/bench_setup.jpg" width="640">
+
 | 보드 + Tera Term (두 영상을 리셋·손 동작 시각으로 맞춤, 약 ±0.5 s) | 전체 로그 |
 |:---:|:---:|
 | <img src="images/autoc_demo.gif" width="520"> | <img src="images/teraterm_log.png" width="300"> |
