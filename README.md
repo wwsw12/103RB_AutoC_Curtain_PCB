@@ -80,12 +80,12 @@
 | # | 내용 | 근거 | 상태 |
 |---|---|---|---|
 | 1 | 모터 입력 두 핀이 동시에 High여도 관통 전류 없음 (L298은 C = D면 "Fast motor stop") | L298 데이터시트 p.8 Table 5 | 확인 (처음 우려를 철회) |
-| 2 | LIMIT 센서(5 V 전원)가 FT가 아닌 PB5에 연결 — 비-FT 핀 입력 절대 최대 4.0 V | F103 데이터시트 p.32 핀 표, p.37 Table 6 | 실측 생략 — PCB rev2에서 FT 핀으로 옮기거나 분압해서 해결 |
+| 2 | LIMIT 센서(5 V 전원)가 FT가 아닌 PB5에 연결 — 비-FT 핀 입력 절대 최대 4.0 V | F103 데이터시트 p.32 핀 표, p.37 Table 6 | PCB rev2에서 FT 핀으로 옮기거나 분압 |
 | 3 | `timeover`가 SysTick 인터럽트에서 바뀌는데 `volatile`이 아님 | `main.c` 26행, `stm32f1xx_it.c` 217행 | 최적화 빌드에서 시간 초과가 안 걸릴 수 있음 → v2에서 수정 |
 | 4 | `SearchHome/Limit`이 `while(1)` 안에서 최대 10 s 멈춤, 시간 초과도 도착처럼 처리 (복구 코드 없음 — 로그 11~12줄) | `main.c` 92~140행 | v2 상태 머신으로 개선 |
 | 5 | CdS를 한 번만 읽고 바로 이동 → 밝기 경계에서 왕복 가능 | `main.c` 142~159행 | v2에서 2초 유지 조건 추가 |
 
-## 다음 단계 (계획, 미구현)
+## 개선 설계안 (v2 · v3 · PCB rev2)
 
 - **v2 펌웨어**: 상태 머신(IDLE / MOVING_HOME / MOVING_LIMIT / FAULT) + `HAL_GetTick()` 비교로 막힘 없는 루프, HOME·LIMIT는 EXTI 인터럽트로 즉시 정지, CdS 2초 유지 후 이동, SETUP 버튼·LED 사용
 - **v3**: TM1637 4자리 표시기로 상태·밝기 표시 (5 V 허용 핀 PA9/PA10 후보)
@@ -100,7 +100,7 @@ Core/                펌웨어 (STM32CubeIDE, HAL)  — 직접 작성: Core/Src/
 hardware/kicad/      KiCad 10 회로도·PCB 원본
 hardware/fab/        JLCPCB에 보낸 거버 (2026-10-23)
 hardware/            회로도 PDF, BOM
-docs/                하드웨어 분석, 펌웨어·테스트, 다음 단계
+docs/                하드웨어 분석, 펌웨어·테스트, 개선 설계안
 ```
 
 ## 개발 환경
