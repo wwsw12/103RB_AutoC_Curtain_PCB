@@ -9,8 +9,8 @@ v1(교육 중 완성본)을 그대로 남기고, 아래 순서로 고칠 계획�
 | 상태 | 하는 일 | 다음 상태로 가는 조건 |
 |---|---|---|
 | `IDLE` | 모터 정지, CdS 감시 | CdS 값이 현재 위치와 다르고 **2초 동안 유지** → `MOVING_HOME` 또는 `MOVING_LIMIT` |
-| `MOVING_HOME` | IN1 = 1, IN2 = 0 | HOME 센서 = 0 → `IDLE` (위치 = HOME) / 5초 초과 → `FAULT` |
-| `MOVING_LIMIT` | IN1 = 0, IN2 = 1 | LIMIT 센서 = 0 → `IDLE` (위치 = LIMIT) / 5초 초과 → `FAULT` |
+| `MOVING_HOME` | IN1 = 1, IN2 = 0 | HOME 센서 = 0 → `IDLE` (위치 = HOME) / 시간 초과 → `FAULT` |
+| `MOVING_LIMIT` | IN1 = 0, IN2 = 1 | LIMIT 센서 = 0 → `IDLE` (위치 = LIMIT) / 시간 초과 → `FAULT` |
 | `FAULT` | 모터 정지, LED(PA5) 깜박임, UART 메시지 | SETUP 버튼(PA8) → HOME 찾기부터 다시 |
 
 ### 인터럽트와 폴링 나누기

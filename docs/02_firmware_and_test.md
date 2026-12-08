@@ -1,6 +1,6 @@
 # 02. 펌웨어 (v1)와 테스트
 
-v1 = 교육 4일 차에 동작시킨 코드 그대로입니다. 아래 "알려진 한계"는 교육이 끝난 뒤 직접 다시 읽으며 찾은 것이고, v1 코드는 고치지 않았습니다 (수정은 v2 계획 → [03_next_steps.md](03_next_steps.md)).
+v1 = 교육 4일 차에 동작시킨 코드입니다. 2026-12-08 시연 때 **상태 메시지 3줄을 추가하고 LIMIT 쪽 시간 초과만 5 s → 10 s로 늘렸고**(직접 수정), 동작 구조는 그대로입니다. 아래 "알려진 한계"는 교육이 끝난 뒤 직접 다시 읽으며 찾은 것이고, 구조 수정은 v2 계획입니다 → [03_next_steps.md](03_next_steps.md).
 
 ## 1. 설정 (STM32CubeMX, `p118.Auto_C.ioc`)
 
@@ -17,19 +17,19 @@ v1 = 교육 4일 차에 동작시킨 코드 그대로입니다. 아래 "알려�
 ## 2. 동작 흐름
 
 ```
-부팅
+부팅  "시스템 시작 먼저 home으로 이동하겠습니다."
  └─ SearchHome()            모터 HOME 방향 → PB3 == 0 이면 정지, oldFlag = HOME(1)
 while(1)
  └─ Check_CDS()
       cds = PB4
       cds != oldFlag ?
-        ├─ cds == 1 → SearchHome()   → oldFlag = HOME(1)
-        └─ cds == 0 → SearchLimit()  → oldFlag = LIMIT(0)  (PB5 == 0 이면 정지)
+        ├─ cds == 1 (어두움) → "방이 어둡습니다 home으로 갑니다."  → SearchHome()  → oldFlag = HOME(1)
+        └─ cds == 0 (밝음)   → "방이 밝습니다 limit으로 갑니다."  → SearchLimit() → oldFlag = LIMIT(0)  (PB5 == 0 이면 정지)
 
 SearchHome / SearchLimit 공통
   모터 출발 → timeover = 0
   while(1):  센서 == 0 → "…에 도착했습니다" → break
-             timeover ≥ 5000 (5 초) → "시간이 초과되었습니다. 점검이 필요합니다." → break
+             timeover ≥ 5000 (HOME) / 10000 (LIMIT) → "시간이 초과되었습니다. 점검이 필요합니다." → break
   Motorstop()  (IN1 = IN2 = Low)
 ```
 
@@ -40,18 +40,29 @@ SearchHome / SearchLimit 공통
 | `Motorstop()` | 0 | 0 | 정지 (C = D → fast motor stop) |
 
 - CdS 모듈의 디지털 출력 값 자체를 "가야 할 위치"(1 = HOME, 0 = LIMIT)로 써서, 위치 상태 변수 하나(`oldFlag_Motor`)와 비교만 하는 단순한 구조입니다.
+- CdS 모듈 DO가 1/0이 되는 기준: 모듈 안의 LM393 비교기가 CdS 분압 전압(AO)과 가변저항 전압을 비교. **어두우면 AO가 높아져 DO = High(풀업 5 V), 밝으면 DO = Low** [LM393(비교기_TI).pdf SLCS005AH p.19 7.2.2.1 / CdS모듈_회로도(배포처_SunFounder).png / CdS모듈_LM393_OKY3105(배포처_Okystar).pdf p.2 — 모듈 제조사 공식 문서는 찾지 못해 배포처 자료 사용]. 숫자 기준이 아니라 **가변저항으로 정한 전압**이 기준이고, 히스테리시스가 없어 경계 밝기에서 출력이 흔들릴 수 있음 (F4).
+- 그래서 v1은 **어두우면 HOME, 밝으면 LIMIT**로 감. HOME을 "열림"으로 쓴다면 아침(밝음)에 닫히는 방향이라, 방향을 바꿀지는 v1.1/v2에서 정할 예정.
 
 ## 3. 테스트
 
 | # | 항목 | 방법 | 결과 |
 |---|---|---|---|
-| T1 | 부팅 후 HOME 복귀 | 전원 인가 → 모터가 HOME 센서까지 이동 후 정지 | 2026-12-08 재현 시 동작 정상 (사용자 확인) |
-| T2 | 밝기 변화 → LIMIT 이동 | CdS 모듈 출력이 바뀌게 밝기 변화 → LIMIT 센서에서 정지 | 2026-12-08 동작 정상 (사용자 확인) |
-| T3 | 시간 초과 | 센서를 막지 않고 5초 경과 → 메시지 후 정지 | [예정] Tera Term 로그 |
-| T4 | 동작 영상 | HOME ↔ LIMIT 왕복 | [예정] |
+| T1 | 부팅 후 HOME 복귀 | NUCLEO 리셋 → HOME 센서를 손으로 가림 | [실측] 리셋 후 약 3 s에 `home에 도착했습니다.` (로그 1~3줄) |
+| T2 | 밝기 변화 → 이동 | CdS를 가렸다 뗌 → 도착 센서를 손으로 가림 | [실측] 밝음 → LIMIT 도착, 어두움 → HOME 도착을 2회 왕복 (로그 4~9줄) |
+| T3 | 시간 초과 | 도착 센서를 가리지 않음 | [실측] HOME 약 5.0 s 후 메시지·정지 (11줄). LIMIT은 코드 10 s, 녹화상 약 9.1 s (13줄) — 같은 녹화에서 연달아 출력된 1·2줄도 0.9 s 차이로 보여, 화면 녹화 시각 오차(약 1 s)로 판단. 타이머 정확도 측정에는 쓰지 않음 |
+| T4 | 동작 영상 | 보드 + Tera Term 동시 녹화 | [실측] 아래 GIF |
 | T5 | LIMIT 센서 출력 전압 | 멀티미터, 물체 없음 / 손 가까이 | [예정] — [01 문서 3-2절](01_hardware.md) |
 
 2026-12-08 재현 환경: 12 V는 EVB 보드의 DC 잭을 거쳐 공급(무부하 12.3 V), NUCLEO는 USB 전원 → [01 문서 5절](01_hardware.md).
+**커튼 기구 없이 책상 위에서 모터·센서만 연결한 벤치 시연**이라, HOME/LIMIT 센서는 손으로 가려 도착 신호를 줌.
+
+| 보드 + Tera Term (두 영상을 리셋·손 동작 시각으로 맞춤, 약 ±0.5 s) | 전체 로그 |
+|:---:|:---:|
+| <img src="images/autoc_demo.gif" width="520"> | <img src="images/teraterm_log.png" width="300"> |
+
+로그 원문과 각 줄 시각: [logs/teraterm_2026-12-08.txt](logs/teraterm_2026-12-08.txt)
+
+- **11~12줄이 F3을 보여 줌**: HOME 시간 초과(센서 안 가림) 직후 HOME에 도착한 것으로 기록되고, 그 순간 방이 밝아서 **바로 LIMIT로 출발**함. 실제 커튼이었다면 위치를 모르는 채로 다음 동작을 한 것.
 
 ## 4. 수업 중 실험 — HAL 함수 vs 레지스터 직접 접근 (강사 따라 하기)
 
@@ -70,9 +81,9 @@ SearchHome / SearchLimit 공통
 
 | # | 문제 | 위치 | 영향 | v2 해결 |
 |---|---|---|---|---|
-| F1 | `timeover`가 `volatile`이 아님 | `main.c` 26행 (`unsigned int timeover`), SysTick에서 증가 | 지금 빌드(-O0)에서는 동작하지만, 최적화 빌드에서는 컴파일러가 루프 안 값을 다시 읽지 않아 **5초 시간 초과가 안 걸릴 수 있음** | `HAL_GetTick()` 사용 (HAL 내부 `uwTick`은 volatile) |
-| F2 | 도착을 기다리는 동안 `while(1)`에 갇힘 | `SearchHome/SearchLimit` | 이동 중(최대 5초) 다른 일을 못 함 — 버튼·표시기 추가 불가 | 상태 머신 + 메인 루프 폴링 |
-| F3 | 시간 초과도 도착처럼 처리 | 두 함수 모두 break 후 `oldFlag` 갱신 | 센서 고장·걸림이 있어도 다음 동작으로 넘어감 | FAULT 상태로 정지, 재시도 조건 분리 |
+| F1 | `timeover`가 `volatile`이 아님 | `main.c` 26행 (`unsigned int timeover`), SysTick에서 증가 | 지금 빌드(-O0)에서는 동작하지만, 최적화 빌드에서는 컴파일러가 루프 안 값을 다시 읽지 않아 **시간 초과가 안 걸릴 수 있음** | `HAL_GetTick()` 사용 (HAL 내부 `uwTick`은 volatile) |
+| F2 | 도착을 기다리는 동안 `while(1)`에 갇힘 | `SearchHome/SearchLimit` | 이동 중(최대 5 s / 10 s) 다른 일을 못 함 — 버튼·표시기 추가 불가 | 상태 머신 + 메인 루프 폴링 |
+| F3 | 시간 초과도 도착처럼 처리 (복구 코드 없음, 리셋만 가능) | 두 함수 모두 break 후 `oldFlag` 갱신 | 센서 고장·걸림이 있어도 다음 동작으로 넘어감 — 로그 11~12줄에서 확인 | FAULT 상태로 정지, "위치 모름" 기록, SETUP 버튼으로 HOME부터 재시작 |
 | F4 | CdS를 한 번 읽고 즉시 이동 | `Check_CDS()` | 해 질 무렵·구름 등 경계 밝기에서 HOME↔LIMIT 왕복 가능 | 같은 값이 2초 유지될 때만 이동 |
 | F5 | 시작 시 HOME 센서가 이미 0인지 따로 처리 안 함 | `SearchHome()` 시작 | 이미 HOME이면 바로 도착 처리되어 문제는 없으나, 센서 단선(항상 0)과 구분 불가 | 이동 시작 후 센서 변화 확인 |
 | F6 | 하드웨어: LIMIT 입력 PB5가 FT 아님 | [01 문서 3-2절](01_hardware.md) | 센서 출력이 4.0 V를 넘으면 정격 위반 | PCB rev2에서 핀 변경 또는 분압 |
