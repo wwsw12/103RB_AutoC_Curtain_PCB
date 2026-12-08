@@ -129,7 +129,7 @@ void SearchLimit(void)
 			break;
 		}
 
-		if(5000 <= timeover)
+		if(10000 <= timeover)
 		{
 			printf("시간이 초과되었습니다. 점검이 필요합니다.\n");
 			break;
@@ -147,10 +147,12 @@ void Check_CDS(void)
 	{
 		if(cds_value == STATUS_HOME)
 		{
+			printf("방이 어둡습니다 home으로 갑니다.\n");
 			SearchHome();
 		}
 		else
 		{
+			printf("방이 밝습니다 limit으로 갑니다.\n");
 			SearchLimit();
 		}
 	}
@@ -196,6 +198,7 @@ int main(void)
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   printf("project p118.Auto_C start\n");
+  printf("시스템 시작 먼저 home으로 이동하겠습니다. \n");
 
   read_pin_status = old_pin_status = 1;
 
